@@ -29,22 +29,50 @@ VDO.Ninja Studio provides a StreamYard-like experience for live streaming:
 ### Studio Interface
 - **StreamYard-like UI**: Clean, professional interface designed for live streaming
 - **Multi-guest support**: Invite unlimited guests via simple links
-- **Multiple layouts**: 1-up, 2-up, side-by-side, and picture-in-picture
+- **Multiple layouts**: 5 preset layouts + custom drag-and-drop layout editor
 - **Real-time controls**: Mute, hide, and manage guests during live streams
 - **Screen sharing**: Share your screen alongside camera feeds
 - **Recording**: Local recording support
+
+### Professional Branding (NEW!)
+- **On-screen banners**: Text overlays for announcements and CTAs
+- **Scrolling tickers**: Animated text that scrolls across bottom/top
+- **Lower thirds**: Animated name tags for guests with title/description
+- **Logo overlay**: Brand your stream with persistent logo watermark
+- **Custom graphics**: Upload PNG overlays for frames, borders, CTAs
+- **Brand Kit**: Centralized management for all branding assets
+- **Theme customization**: Set brand colors for consistent look
+
+### Backstage & Production (NEW!)
+- **Backstage area**: Guests wait in greenroom before going live
+- **Guest preparation**: Test audio/video before bringing guests on stage
+- **Move guests**: Seamlessly move guests between backstage and live
+- **Private coordination**: Prepare content without viewers seeing
+
+### Pre-recorded Content (NEW!)
+- **Video upload**: Upload MP4/WebM videos up to 2GB
+- **Video playback**: Play pre-recorded intros, outros, or content
+- **Video library**: Manage multiple uploaded videos
+- **Mix live & recorded**: Combine live guests with pre-recorded segments
+
+### Custom Layouts (NEW!)
+- **Layout editor**: Visual drag-and-drop editor for custom layouts
+- **Resize & position**: Precisely place and size each video slot
+- **Save layouts**: Save custom layouts for reuse
+- **Unlimited creativity**: Design unique layouts for your brand
+
+### Chat & Engagement (NEW!)
+- **Chat overlay on stream**: Display live YouTube comments on video
+- **Customizable chat**: Adjust size and position of chat overlay
+- **Auto-moderation**: Filter spam and inappropriate content
+- **Highlighted comments**: Feature specific viewer comments
 
 ### YouTube Integration
 - **One-click authentication**: OAuth 2.0 integration with YouTube
 - **Automatic stream creation**: Create YouTube Live streams directly from the interface
 - **Stream management**: Set title, description, and privacy settings
-- **Live chat**: Social Stream Ninja integration for real-time viewer interaction
+- **Live chat integration**: Real-time viewer interaction
 - **RTMP routing**: Automatic routing via bridge service
-
-### Social Features
-- **Live chat overlay**: Display YouTube chat messages during stream
-- **Guest waiting room**: Guests join a queue before going live
-- **Co-director support**: Multiple people can control the stream
 
 ## 🏗️ Architecture
 
@@ -168,6 +196,260 @@ npm start
 - Click **Add Guest** to invite people
 - Configure YouTube integration
 - Click **Go Live** to start streaming
+
+## 🎨 Professional Features Guide
+
+### Using On-Screen Banners & Tickers
+
+Banners are perfect for announcements, calls-to-action, and displaying information to viewers.
+
+**Creating a Banner:**
+1. Go to **Brand Kit** panel → **Banners** tab
+2. Enter your text in "Banner Text" field
+3. Optional: Check "Scrolling Ticker" for animated scrolling
+4. Select position (Top or Bottom)
+5. Click **Show Banner**
+
+**Examples:**
+- **Announcement**: "Special guest joining in 5 minutes!"
+- **CTA**: "Subscribe for more content!"
+- **Ticker**: "🔴 LIVE • Questions? Drop them in chat! • New video every Monday"
+
+**Tips:**
+- Keep text concise (under 100 characters)
+- Use emojis to make banners more engaging
+- Tickers work great for multiple messages
+- Banners are automatically saved for reuse
+
+### Creating Lower Thirds for Guests
+
+Lower thirds are animated name tags that appear at the bottom of the screen.
+
+**Showing Lower Thirds:**
+1. In **Guests** panel, find the guest
+2. Click the **Lower Third** button
+3. The lower third appears for 8 seconds
+
+**Customization:**
+- Guest names are automatically pulled from their profile
+- Edit guest titles by clicking on the guest name
+- Lower thirds auto-hide after 8 seconds (professional standard)
+- Use for: Introductions, topic changes, speaker highlights
+
+**Best Practices:**
+- Show lower thirds when guest first speaks
+- Re-display if topic changes
+- Use consistent timing throughout stream
+
+### Managing Backstage & Live Guests
+
+The backstage/greenroom feature lets guests prepare before going live.
+
+**Workflow:**
+1. Guest joins via invite link → Goes to **Backstage** automatically
+2. You can see them in **Backstage** tab (🟡 Backstage status)
+3. Test their audio/video privately
+4. Click **Bring On Stage** when ready
+5. Guest appears in **On Stage** tab (🟢 Live status)
+
+**Moving Guests:**
+- **To Backstage**: Click "To Backstage" on any live guest
+- **To Stage**: Click "Bring On Stage" on backstage guest
+- **Remove**: Click "Remove" to disconnect guest entirely
+
+**Use Cases:**
+- **Pre-interview prep**: Test tech before going live
+- **Surprise guests**: Keep them hidden until reveal
+- **Breaks**: Move guests backstage during intermissions
+- **Coordination**: Discuss privately before bringing on camera
+
+### Uploading & Using Brand Assets
+
+Build your professional brand with custom graphics.
+
+**Logo Overlay:**
+1. Go to **Brand Kit** → **Overlays** tab
+2. Click logo upload area or drag PNG file
+3. Preview appears below
+4. Click **Show on Stream** to display (top-right corner)
+5. Click **Hide** to remove
+
+**Custom Overlays:**
+- Upload transparent PNGs for frames, borders, CTAs
+- Full-screen overlays can be positioned anywhere
+- Use for: Sponsor logos, social media handles, special effects
+- Recommended size: 1920x1080 for full-screen, 400x400 for logos
+
+**Best Practices:**
+- Use PNG format with transparency
+- Keep logos under 200KB for performance
+- Test visibility against dark and light backgrounds
+- Position logos where they don't cover faces
+
+### Playing Pre-Recorded Videos
+
+Mix live and pre-recorded content seamlessly.
+
+**Uploading Videos:**
+1. Go to **Brand Kit** → **Videos** tab
+2. Click upload area or drag video file
+3. Supported: MP4, WebM, MOV (max 2GB)
+4. Video preview appears below
+
+**Playing Videos:**
+1. Select video from "Uploaded Videos" list
+2. Click **Play** to load into player
+3. Click **Play on Stream** to show on stream
+4. Video replaces a guest slot temporarily
+5. Click **Stop** to return to live guests
+
+**Use Cases:**
+- **Intro/Outro**: Professional opening and closing
+- **Interstitials**: Content between segments
+- **Ads/Sponsors**: Play sponsor messages
+- **Recaps**: Show highlights or previous episodes
+- **Breaks**: "Be right back" screens
+
+**Tips:**
+- Pre-test videos before going live
+- Keep videos under 5 minutes for engagement
+- Use 1080p30 resolution for best quality
+- Include audio ducking for smooth transitions
+
+### Creating Custom Layouts
+
+Design unique layouts that match your brand.
+
+**Opening the Layout Editor:**
+1. In controls bar, click **Custom** layout button
+2. Layout editor modal opens
+
+**Editing Layouts:**
+1. **Add slots**: Click "Add Video Slot"
+2. **Move slots**: Click and drag video slots
+3. **Resize slots**: Drag bottom-right corner handle
+4. **Select slots**: Click to select (red border)
+5. **Position**: Drag selected slot anywhere
+6. **Save**: Click "Save Layout" when done
+
+**Layout Ideas:**
+- **Picture-in-Picture**: Large main + small corner overlays
+- **Interview**: Two equal boxes side-by-side
+- **Panel**: 3-4 speakers in grid
+- **Showcase**: One large + multiple small thumbnails
+- **Split-screen**: Vertical or horizontal splits
+
+**Best Practices:**
+- Leave margins (5-10%) on edges
+- Don't overlap video slots
+- Test with actual guest count
+- Save multiple layouts for different show segments
+- Consider safe zones for banners and overlays
+
+### Chat Overlay on Stream
+
+Display live viewer comments directly on your stream.
+
+**Enabling Chat Overlay:**
+1. Go to **Brand Kit** → **Theme** tab
+2. Check "Show chat on stream"
+3. Select size: Small, Medium, or Large
+4. Chat appears in bottom-right corner
+
+**Features:**
+- Shows last 5 messages
+- Auto-scrolls as new messages arrive
+- Animated entrance for new messages
+- Filters spam automatically
+
+**Customization:**
+- **Size**: Small (mobile-style), Medium (default), Large (prominent)
+- **Position**: Bottom-right (default)
+- **Colors**: Match your brand theme
+
+**Best Practices:**
+- Use Medium size for most streams
+- Monitor for inappropriate content
+- Acknowledge chat comments verbally
+- Disable during sensitive topics
+
+### Setting Your Brand Theme
+
+Create a consistent branded look.
+
+**Applying Theme Colors:**
+1. Go to **Brand Kit** → **Theme** tab
+2. Click color pickers:
+   - **Primary Color**: Used for accents, buttons, lower thirds
+   - **Background Color**: Banner and overlay backgrounds
+   - **Text Color**: All text elements
+3. Click **Apply Theme**
+
+**Suggested Color Schemes:**
+- **Tech**: Primary #00ffff, Background #000000, Text #ffffff
+- **Business**: Primary #0066cc, Background #1a1a1a, Text #ffffff
+- **Creative**: Primary #ff4444, Background #000000, Text #ffffff
+- **Gaming**: Primary #00ff00, Background #0a0a0a, Text #ffffff
+
+**Tips:**
+- Choose colors with good contrast
+- Test visibility on different monitors
+- Keep primary color vibrant
+- Match your website/brand colors
+
+### Guest Controls & Management
+
+Professional guest management during live streams.
+
+**Per-Guest Controls:**
+- **Lower Third**: Show name tag for guest
+- **Mute**: Mute guest audio (they stay visible)
+- **Hide**: Hide video (they stay connected)
+- **To Backstage**: Move to waiting area
+- **Remove**: Disconnect guest completely
+
+**Bulk Controls:**
+- **Mute All**: Quick mute all guests (bottom control bar)
+- **Share Screen**: Share your screen to all
+- **Layout Switch**: Change all guest positions
+
+**Status Indicators:**
+- 🟢 **Live**: Guest is on stream
+- 🟡 **Backstage**: Connected but hidden
+- 🔴 **Muted**: Audio disabled
+- 📹 **Camera Off**: Video disabled
+
+### Recording Your Stream
+
+Capture your streams for later use.
+
+**Starting Recording:**
+1. Click **Record** button (top-right)
+2. Button turns red "Recording"
+3. Stream is saved to browser downloads
+
+**Recording Options:**
+- **Format**: WebM (Chrome/Edge) or MP4 (Safari)
+- **Quality**: Matches stream quality setting
+- **Duration**: Up to 2 hours per recording
+
+**What Gets Recorded:**
+- All live video feeds
+- Guest audio and video
+- On-screen overlays, banners, lower thirds
+- Chat overlay (if enabled)
+
+**Post-Recording:**
+- Files save to Downloads folder
+- Edit with any video editor
+- Upload to YouTube, Vimeo, etc.
+- Clips can be uploaded as pre-recorded content
+
+**Tips:**
+- Start recording before going live (captures full stream)
+- Check disk space (1GB per hour typical)
+- Test recording before important streams
+- Keep raw recordings as backup
 
 ## 🎥 YouTube API Setup
 

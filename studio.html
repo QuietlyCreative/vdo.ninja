@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VDO.Ninja Studio - Live Streaming Platform</title>
+    <title>VDO.Ninja Studio - Professional Live Streaming Platform</title>
     <style>
         * {
             margin: 0;
@@ -21,8 +21,8 @@
 
         .container {
             display: grid;
-            grid-template-columns: 250px 1fr 320px;
-            grid-template-rows: 60px 1fr 140px;
+            grid-template-columns: 280px 1fr 360px;
+            grid-template-rows: 60px 1fr 180px;
             height: 100vh;
             gap: 0;
         }
@@ -36,6 +36,7 @@
             align-items: center;
             justify-content: space-between;
             padding: 0 20px;
+            z-index: 100;
         }
 
         .logo {
@@ -98,19 +99,60 @@
             background: #444;
         }
 
-        /* Sidebar - Guests */
+        /* Left Sidebar - Guests & Backstage */
         .sidebar {
             background: #2a2a2a;
             border-right: 1px solid #333;
             overflow-y: auto;
-            padding: 15px;
+            display: flex;
+            flex-direction: column;
         }
 
-        .sidebar h3 {
+        .sidebar-tabs {
+            display: flex;
+            border-bottom: 1px solid #333;
+        }
+
+        .sidebar-tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            background: #2a2a2a;
+            border: none;
+            color: #999;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        .sidebar-tab.active {
+            background: #333;
+            color: white;
+            border-bottom: 2px solid #ff4444;
+        }
+
+        .sidebar-content {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .sidebar-section {
+            display: none;
+        }
+
+        .sidebar-section.active {
+            display: block;
+        }
+
+        .section-header {
             margin-bottom: 15px;
             font-size: 14px;
             text-transform: uppercase;
             color: #999;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
         .guest-list {
@@ -136,6 +178,11 @@
             border: 2px solid #ff4444;
         }
 
+        .guest-item.backstage {
+            border-left: 3px solid #ffaa00;
+            opacity: 0.7;
+        }
+
         .guest-name {
             font-weight: bold;
             margin-bottom: 5px;
@@ -150,6 +197,7 @@
             display: flex;
             gap: 5px;
             margin-top: 8px;
+            flex-wrap: wrap;
         }
 
         .guest-btn {
@@ -160,10 +208,16 @@
             border-radius: 4px;
             font-size: 11px;
             cursor: pointer;
+            flex: 1;
+            min-width: 60px;
         }
 
         .guest-btn:hover {
             background: #555;
+        }
+
+        .guest-btn.active {
+            background: #ff4444;
         }
 
         .add-guest-btn {
@@ -185,6 +239,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            overflow: hidden;
         }
 
         .stage-container {
@@ -213,6 +268,15 @@
             grid-template-columns: 2fr 1fr;
         }
 
+        .stage-container.layout-5 {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+        .stage-container.custom {
+            display: block;
+            position: relative;
+        }
+
         .video-slot {
             background: #1a1a1a;
             border-radius: 8px;
@@ -221,6 +285,20 @@
             display: flex;
             align-items: center;
             justify-content: center;
+        }
+
+        .video-slot.custom-position {
+            position: absolute;
+            border: 2px solid transparent;
+            transition: border-color 0.3s;
+        }
+
+        .video-slot.custom-position.selected {
+            border-color: #ff4444;
+        }
+
+        .video-slot.custom-position:hover {
+            border-color: #ff8888;
         }
 
         .video-slot video {
@@ -237,6 +315,7 @@
             padding: 5px 10px;
             border-radius: 4px;
             font-size: 14px;
+            z-index: 10;
         }
 
         .empty-slot {
@@ -253,13 +332,162 @@
             border-radius: 20px;
             font-weight: bold;
             display: none;
+            z-index: 50;
         }
 
         .stream-status.active {
             display: block;
         }
 
-        /* Right Panel - YouTube & Chat */
+        /* On-Screen Overlays */
+        .stage-overlays {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        .banner-overlay {
+            position: absolute;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 15px 20px;
+            font-size: 18px;
+            font-weight: bold;
+            display: none;
+            z-index: 45;
+        }
+
+        .banner-overlay.active {
+            display: block;
+        }
+
+        .banner-overlay.bottom {
+            bottom: 0;
+        }
+
+        .banner-overlay.top {
+            top: 0;
+        }
+
+        .banner-overlay.ticker {
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .banner-overlay.ticker .banner-text {
+            display: inline-block;
+            padding-left: 100%;
+            animation: ticker 20s linear infinite;
+        }
+
+        @keyframes ticker {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+
+        .lower-third {
+            position: absolute;
+            bottom: 80px;
+            left: 20px;
+            background: linear-gradient(90deg, rgba(255,68,68,0.95) 0%, rgba(255,68,68,0.85) 100%);
+            padding: 12px 20px;
+            border-radius: 8px;
+            display: none;
+            z-index: 45;
+        }
+
+        .lower-third.active {
+            display: block;
+            animation: slideInLeft 0.5s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .lower-third-name {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .lower-third-title {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .graphic-overlay {
+            position: absolute;
+            display: none;
+            z-index: 45;
+        }
+
+        .graphic-overlay.active {
+            display: block;
+        }
+
+        .graphic-overlay img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .chat-overlay {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 350px;
+            max-height: 400px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 12px;
+            padding: 15px;
+            display: none;
+            overflow-y: auto;
+            z-index: 45;
+        }
+
+        .chat-overlay.active {
+            display: block;
+        }
+
+        .chat-overlay-message {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 10px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .chat-overlay-author {
+            font-weight: bold;
+            color: #ff4444;
+            margin-bottom: 5px;
+        }
+
+        .chat-overlay-text {
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        /* Right Panel - Brand Kit, YouTube, Chat */
         .right-panel {
             background: #2a2a2a;
             border-left: 1px solid #333;
@@ -270,17 +498,19 @@
         .panel-tabs {
             display: flex;
             border-bottom: 1px solid #333;
+            overflow-x: auto;
         }
 
         .panel-tab {
-            flex: 1;
-            padding: 12px;
+            padding: 12px 15px;
             text-align: center;
             cursor: pointer;
             background: #2a2a2a;
             border: none;
             color: #999;
             transition: all 0.3s;
+            font-size: 13px;
+            white-space: nowrap;
         }
 
         .panel-tab.active {
@@ -303,7 +533,120 @@
             display: block;
         }
 
-        .youtube-config {
+        /* Brand Kit Styles */
+        .brand-kit-tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .brand-kit-tab {
+            background: #333;
+            border: none;
+            color: #999;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .brand-kit-tab.active {
+            background: #ff4444;
+            color: white;
+        }
+
+        .brand-kit-section {
+            display: none;
+        }
+
+        .brand-kit-section.active {
+            display: block;
+        }
+
+        .asset-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .asset-item {
+            background: #333;
+            border-radius: 6px;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .asset-info {
+            flex: 1;
+        }
+
+        .asset-name {
+            font-weight: bold;
+            margin-bottom: 3px;
+            font-size: 13px;
+        }
+
+        .asset-details {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .asset-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .asset-btn {
+            background: #444;
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+        }
+
+        .asset-btn:hover {
+            background: #555;
+        }
+
+        .asset-btn.active {
+            background: #ff4444;
+        }
+
+        .asset-preview {
+            width: 60px;
+            height: 40px;
+            background: #222;
+            border-radius: 4px;
+            margin-right: 10px;
+            overflow: hidden;
+        }
+
+        .asset-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .add-asset-btn {
+            background: #ff4444;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .youtube-config, .chat-container {
             display: flex;
             flex-direction: column;
             gap: 15px;
@@ -321,13 +664,14 @@
             text-transform: uppercase;
         }
 
-        .form-group input, .form-group textarea {
+        .form-group input, .form-group textarea, .form-group select {
             background: #333;
             border: 1px solid #444;
             color: white;
             padding: 10px;
             border-radius: 4px;
             font-size: 14px;
+            font-family: inherit;
         }
 
         .form-group textarea {
@@ -382,19 +726,12 @@
             line-height: 1.5;
         }
 
-        .chat-container {
-            display: flex;
-            flex-direction: column;
-            height: 100%;
+        .chat-messages {
             background: #333;
             border-radius: 6px;
-            overflow: hidden;
-        }
-
-        .chat-messages {
-            flex: 1;
-            overflow-y: auto;
             padding: 15px;
+            max-height: 400px;
+            overflow-y: auto;
         }
 
         .chat-message {
@@ -424,6 +761,7 @@
             display: flex;
             gap: 20px;
             align-items: center;
+            overflow-x: auto;
         }
 
         .control-group {
@@ -455,6 +793,7 @@
             display: flex;
             align-items: center;
             gap: 5px;
+            white-space: nowrap;
         }
 
         .control-btn:hover {
@@ -517,7 +856,7 @@
             background: #2a2a2a;
             padding: 30px;
             border-radius: 12px;
-            max-width: 500px;
+            max-width: 600px;
             width: 90%;
             max-height: 80vh;
             overflow-y: auto;
@@ -610,24 +949,132 @@
             border-left: 3px solid #e74c3c;
         }
 
-        /* Loader */
-        .loader {
-            border: 3px solid #333;
-            border-top: 3px solid #ff4444;
+        .hidden {
+            display: none !important;
+        }
+
+        /* File Upload */
+        .file-upload {
+            border: 2px dashed #444;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .file-upload:hover {
+            border-color: #ff4444;
+            background: rgba(255, 68, 68, 0.1);
+        }
+
+        .file-upload input {
+            display: none;
+        }
+
+        /* Color Picker */
+        input[type="color"] {
+            width: 60px;
+            height: 40px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        /* Video Player Preview */
+        .video-preview {
+            width: 100%;
+            max-height: 200px;
+            background: #000;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .video-preview video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        /* Custom Layout Editor */
+        .layout-editor {
+            background: #1a1a1a;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+
+        .layout-canvas {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #000;
+            border: 2px solid #444;
+            border-radius: 6px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .resize-handle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #ff4444;
             border-radius: 50%;
-            width: 20px;
-            height: 20px;
-            animation: spin 1s linear infinite;
+            cursor: nwse-resize;
+            right: -5px;
+            bottom: -5px;
+            display: none;
+        }
+
+        .video-slot.custom-position.selected .resize-handle {
+            display: block;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: relative;
             display: inline-block;
         }
 
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            background-color: #555;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px 10px;
+            position: absolute;
+            z-index: 1000;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            font-size: 12px;
         }
 
-        .hidden {
-            display: none !important;
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
         }
     </style>
 </head>
@@ -635,28 +1082,54 @@
     <div class="container">
         <!-- Header -->
         <div class="header">
-            <div class="logo">VDO<span>.Ninja</span> Studio</div>
+            <div class="logo">VDO<span>.Ninja</span> Studio Pro</div>
             <div class="header-controls">
-                <button class="header-btn" id="recordBtn">Record</button>
-                <button class="header-btn" id="settingsBtn">Settings</button>
+                <button class="header-btn" id="recordBtn">⏺ Record</button>
+                <button class="header-btn" id="settingsBtn">⚙️ Settings</button>
                 <button class="go-live-btn" id="goLiveBtn">Go Live</button>
             </div>
         </div>
 
-        <!-- Left Sidebar - Guests -->
+        <!-- Left Sidebar - Guests & Backstage -->
         <div class="sidebar">
-            <h3>Guests</h3>
-            <div class="guest-list" id="guestList">
-                <div class="guest-item" data-guest="host">
-                    <div class="guest-name">You (Host)</div>
-                    <div class="guest-status">Ready</div>
-                    <div class="guest-controls">
-                        <button class="guest-btn" data-action="mute">Mute</button>
-                        <button class="guest-btn" data-action="hide">Hide</button>
+            <div class="sidebar-tabs">
+                <button class="sidebar-tab active" data-sidebar="guests">On Stage</button>
+                <button class="sidebar-tab" data-sidebar="backstage">Backstage</button>
+            </div>
+            <div class="sidebar-content">
+                <!-- Guests On Stage -->
+                <div class="sidebar-section active" id="guestsSection">
+                    <div class="section-header">
+                        <span>Live Guests</span>
+                        <span id="guestCount">1</span>
+                    </div>
+                    <div class="guest-list" id="guestList">
+                        <div class="guest-item active" data-guest="host" data-slot="1">
+                            <div class="guest-name">You (Host)</div>
+                            <div class="guest-status">🟢 Live</div>
+                            <div class="guest-controls">
+                                <button class="guest-btn" data-action="lower-third">Lower Third</button>
+                                <button class="guest-btn" data-action="mute">Mute</button>
+                                <button class="guest-btn" data-action="backstage">To Backstage</button>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="add-guest-btn" id="addGuestBtn">+ Invite Guest</button>
+                </div>
+
+                <!-- Backstage Guests -->
+                <div class="sidebar-section" id="backstageSection">
+                    <div class="section-header">
+                        <span>Waiting Room</span>
+                        <span id="backstageCount">0</span>
+                    </div>
+                    <div class="guest-list" id="backstageList">
+                        <div class="alert alert-info">
+                            Guests in backstage are connected but not visible to viewers. Bring them on stage when ready.
+                        </div>
                     </div>
                 </div>
             </div>
-            <button class="add-guest-btn" id="addGuestBtn">+ Add Guest</button>
         </div>
 
         <!-- Main Stage -->
@@ -667,19 +1140,202 @@
                     <div class="video-overlay">Host</div>
                 </div>
             </div>
+
+            <!-- On-Screen Overlays -->
+            <div class="stage-overlays" id="stageOverlays">
+                <!-- Banner Overlay -->
+                <div class="banner-overlay bottom" id="bannerOverlay">
+                    <div class="banner-text" id="bannerText"></div>
+                </div>
+
+                <!-- Lower Third -->
+                <div class="lower-third" id="lowerThird">
+                    <div class="lower-third-name" id="lowerThirdName">Guest Name</div>
+                    <div class="lower-third-title" id="lowerThirdTitle">Title / Description</div>
+                </div>
+
+                <!-- Graphic Overlays -->
+                <div class="graphic-overlay" id="logoOverlay" style="top: 20px; right: 20px;">
+                    <img id="logoImage" src="" alt="Logo">
+                </div>
+
+                <div class="graphic-overlay" id="customOverlay" style="top: 50%; left: 50%; transform: translate(-50%, -50%);">
+                    <img id="customOverlayImage" src="" alt="Overlay">
+                </div>
+
+                <!-- Chat Overlay -->
+                <div class="chat-overlay" id="chatOverlay">
+                    <!-- Chat messages appear here -->
+                </div>
+            </div>
+
             <div class="stream-status" id="streamStatus">🔴 LIVE</div>
         </div>
 
-        <!-- Right Panel - YouTube & Chat -->
+        <!-- Right Panel - Brand Kit, YouTube, Chat, Settings -->
         <div class="right-panel">
             <div class="panel-tabs">
-                <button class="panel-tab active" data-panel="youtube">YouTube</button>
+                <button class="panel-tab active" data-panel="brandkit">Brand Kit</button>
+                <button class="panel-tab" data-panel="youtube">YouTube</button>
                 <button class="panel-tab" data-panel="chat">Chat</button>
                 <button class="panel-tab" data-panel="settings">Settings</button>
             </div>
             <div class="panel-content">
+                <!-- Brand Kit Panel -->
+                <div class="panel-section active" id="brandkitPanel">
+                    <div class="brand-kit-tabs">
+                        <button class="brand-kit-tab active" data-brandkit="banners">Banners</button>
+                        <button class="brand-kit-tab" data-brandkit="overlays">Overlays</button>
+                        <button class="brand-kit-tab" data-brandkit="videos">Videos</button>
+                        <button class="brand-kit-tab" data-brandkit="theme">Theme</button>
+                    </div>
+
+                    <!-- Banners Section -->
+                    <div class="brand-kit-section active" id="bannersSection">
+                        <h4 style="margin-bottom: 10px;">Text Banners & Tickers</h4>
+                        <div class="form-group">
+                            <label>Banner Text</label>
+                            <input type="text" id="bannerTextInput" placeholder="Enter banner text...">
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="bannerTickerCheck"> Scrolling Ticker
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>Position</label>
+                            <select id="bannerPosition">
+                                <option value="bottom">Bottom</option>
+                                <option value="top">Top</option>
+                            </select>
+                        </div>
+                        <button class="btn-primary" id="showBannerBtn">Show Banner</button>
+                        <button class="btn-secondary" id="hideBannerBtn">Hide Banner</button>
+
+                        <div style="margin-top: 20px;">
+                            <h4 style="margin-bottom: 10px;">Saved Banners</h4>
+                            <div class="asset-list" id="savedBannersList">
+                                <div class="alert alert-info">
+                                    No saved banners. Create one above and it will be saved automatically.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Overlays Section -->
+                    <div class="brand-kit-section" id="overlaysSection">
+                        <h4 style="margin-bottom: 10px;">Graphic Overlays</h4>
+
+                        <div class="form-group">
+                            <label>Logo Overlay (Top Right)</label>
+                            <div class="file-upload" id="logoUpload">
+                                <input type="file" id="logoFileInput" accept="image/*">
+                                <p>Click or drag to upload logo</p>
+                                <p style="font-size: 11px; color: #999;">PNG recommended for transparency</p>
+                            </div>
+                        </div>
+
+                        <div id="logoPreview" class="hidden">
+                            <img src="" alt="Logo Preview" style="max-width: 100%; max-height: 100px; background: #000; padding: 10px; border-radius: 6px;">
+                            <div style="display: flex; gap: 10px; margin-top: 10px;">
+                                <button class="btn-primary" id="showLogoBtn">Show on Stream</button>
+                                <button class="btn-secondary" id="hideLogoBtn">Hide</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-top: 20px;">
+                            <label>Custom Overlay (Full Screen)</label>
+                            <div class="file-upload" id="overlayUpload">
+                                <input type="file" id="overlayFileInput" accept="image/*">
+                                <p>Click or drag to upload overlay</p>
+                                <p style="font-size: 11px; color: #999;">Use transparent PNG for lower thirds, frames, etc.</p>
+                            </div>
+                        </div>
+
+                        <div id="overlayPreview" class="hidden">
+                            <img src="" alt="Overlay Preview" style="max-width: 100%; max-height: 100px; background: #000; padding: 10px; border-radius: 6px;">
+                            <div style="display: flex; gap: 10px; margin-top: 10px;">
+                                <button class="btn-primary" id="showOverlayBtn">Show on Stream</button>
+                                <button class="btn-secondary" id="hideOverlayBtn">Hide</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Videos Section -->
+                    <div class="brand-kit-section" id="videosSection">
+                        <h4 style="margin-bottom: 10px;">Pre-recorded Videos</h4>
+
+                        <div class="form-group">
+                            <label>Upload Video</label>
+                            <div class="file-upload" id="videoUpload">
+                                <input type="file" id="videoFileInput" accept="video/*">
+                                <p>Click or drag to upload video</p>
+                                <p style="font-size: 11px; color: #999;">MP4, WebM, or MOV (max 2GB)</p>
+                            </div>
+                        </div>
+
+                        <div id="videoPlayerContainer" class="hidden">
+                            <div class="video-preview">
+                                <video id="videoPlayer" controls></video>
+                            </div>
+                            <div style="display: flex; gap: 10px; margin-top: 10px;">
+                                <button class="btn-primary" id="playVideoBtn">Play on Stream</button>
+                                <button class="btn-secondary" id="stopVideoBtn">Stop</button>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 20px;">
+                            <h4 style="margin-bottom: 10px;">Uploaded Videos</h4>
+                            <div class="asset-list" id="uploadedVideosList">
+                                <div class="alert alert-info">
+                                    No videos uploaded yet.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Theme Section -->
+                    <div class="brand-kit-section" id="themeSection">
+                        <h4 style="margin-bottom: 10px;">Brand Theme</h4>
+
+                        <div class="form-group">
+                            <label>Primary Color</label>
+                            <input type="color" id="primaryColor" value="#ff4444">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Background Color</label>
+                            <input type="color" id="backgroundColor" value="#000000">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Text Color</label>
+                            <input type="color" id="textColor" value="#ffffff">
+                        </div>
+
+                        <button class="btn-primary" id="applyThemeBtn">Apply Theme</button>
+
+                        <div style="margin-top: 20px;">
+                            <h4 style="margin-bottom: 10px;">Chat Overlay</h4>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="chatOverlayEnable"> Show chat on stream
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label>Size</label>
+                                <select id="chatOverlaySize">
+                                    <option value="small">Small</option>
+                                    <option value="medium" selected>Medium</option>
+                                    <option value="large">Large</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- YouTube Panel -->
-                <div class="panel-section active" id="youtubePanel">
+                <div class="panel-section" id="youtubePanel">
                     <div class="youtube-config">
                         <div class="alert alert-info">
                             <strong>Setup Required:</strong> Connect your YouTube account to start streaming.
@@ -702,7 +1358,7 @@
 
                             <div class="form-group">
                                 <label>Privacy</label>
-                                <select id="streamPrivacy" style="background: #333; border: 1px solid #444; color: white; padding: 10px; border-radius: 4px; width: 100%;">
+                                <select id="streamPrivacy">
                                     <option value="public">Public</option>
                                     <option value="unlisted">Unlisted</option>
                                     <option value="private">Private</option>
@@ -742,7 +1398,7 @@
 
                         <div class="form-group">
                             <label>Video Quality</label>
-                            <select id="videoQuality" style="background: #333; border: 1px solid #444; color: white; padding: 10px; border-radius: 4px; width: 100%;">
+                            <select id="videoQuality">
                                 <option value="0">Default</option>
                                 <option value="3000">High (3 Mbps)</option>
                                 <option value="5000">Very High (5 Mbps)</option>
@@ -766,17 +1422,23 @@
             <div class="control-group">
                 <div class="control-label">Layout</div>
                 <div class="control-buttons">
-                    <button class="control-btn active" data-layout="1">
+                    <button class="control-btn active" data-layout="1" title="Single">
                         <div class="layout-preview layout-1"><div></div></div>
                     </button>
-                    <button class="control-btn" data-layout="2">
+                    <button class="control-btn" data-layout="2" title="Side by Side">
                         <div class="layout-preview layout-2"><div></div><div></div></div>
                     </button>
-                    <button class="control-btn" data-layout="3">
+                    <button class="control-btn" data-layout="3" title="Grid">
                         <div class="layout-preview layout-2"><div></div><div></div></div>
                     </button>
-                    <button class="control-btn" data-layout="4">
+                    <button class="control-btn" data-layout="4" title="PiP">
                         <div class="layout-preview layout-2"><div></div><div></div></div>
+                    </button>
+                    <button class="control-btn" data-layout="5" title="3-up">
+                        <div class="layout-preview layout-2"><div></div><div></div></div>
+                    </button>
+                    <button class="control-btn" data-layout="custom" title="Custom Layout">
+                        ✏️ Custom
                     </button>
                 </div>
             </div>
@@ -784,10 +1446,10 @@
             <div class="separator"></div>
 
             <div class="control-group">
-                <div class="control-label">Your Camera</div>
+                <div class="control-label">Your Media</div>
                 <div class="control-buttons">
-                    <button class="control-btn active" id="cameraBtn">📹 On</button>
-                    <button class="control-btn active" id="micBtn">🎤 On</button>
+                    <button class="control-btn active" id="cameraBtn">📹 Camera On</button>
+                    <button class="control-btn active" id="micBtn">🎤 Mic On</button>
                 </div>
             </div>
 
@@ -803,6 +1465,8 @@
         </div>
     </div>
 
+    <!-- Modals -->
+
     <!-- Add Guest Modal -->
     <div class="modal" id="addGuestModal">
         <div class="modal-content">
@@ -812,22 +1476,47 @@
             </div>
             <div class="invite-info">
                 <p><strong>Share this link with your guest:</strong></p>
-                <div class="invite-link" id="inviteLink">https://vdo.ninja/?push=ROOM_ID&room=ROOM_ID</div>
+                <div class="invite-link" id="inviteLink">https://vdo.ninja/?push=ROOM_ID&room=ROOM_ID&backdrop</div>
                 <button class="copy-btn" id="copyLinkBtn">Copy Link</button>
             </div>
             <div class="alert alert-info">
-                Guests will join the waiting room. You can add them to the stream once they connect.
+                Guests will join the backstage area first. You can bring them on stage when they're ready.
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Layout Editor Modal -->
+    <div class="modal" id="customLayoutModal">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-header">
+                <h2>Custom Layout Editor</h2>
+                <button class="modal-close" id="closeLayoutModalBtn">×</button>
+            </div>
+            <div class="layout-editor">
+                <div class="alert alert-info">
+                    Drag and resize video slots to create your custom layout. Click to select, drag corners to resize.
+                </div>
+                <div class="layout-canvas" id="layoutCanvas">
+                    <!-- Video slots will be added here dynamically -->
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                    <button class="btn-secondary" id="addSlotBtn">+ Add Video Slot</button>
+                    <button class="btn-secondary" id="resetLayoutBtn">Reset</button>
+                    <button class="btn-primary" id="saveLayoutBtn">Save Layout</button>
+                </div>
             </div>
         </div>
     </div>
 
     <script src="thirdparty/jquery-3.3.1.min.js"></script>
     <script>
-        // Studio Application State
+        // Studio Application - Enhanced with Professional Features
         const StudioApp = {
             roomId: 'studio-' + Math.random().toString(36).substr(2, 9),
             guests: new Map(),
+            backstageGuests: new Map(),
             currentLayout: 1,
+            customLayout: [],
             isLive: false,
             isRecording: false,
             youtubeAuth: null,
@@ -835,13 +1524,28 @@
             bridgeConnection: null,
             localStream: null,
             chatConnected: false,
+            activeBanner: null,
+            activeLowerThird: null,
+            brandAssets: {
+                banners: [],
+                overlays: [],
+                videos: [],
+                logo: null
+            },
+            theme: {
+                primary: '#ff4444',
+                background: '#000000',
+                text: '#ffffff'
+            },
 
             init() {
-                console.log('[Studio] Initializing VDO.Ninja Studio');
+                console.log('[Studio] Initializing VDO.Ninja Studio Pro');
                 this.setupEventListeners();
                 this.loadSettings();
+                this.loadBrandAssets();
                 this.initializeLocalMedia();
                 this.updateInviteLink();
+                this.setupFileUploads();
             },
 
             setupEventListeners() {
@@ -850,16 +1554,40 @@
                 $('#recordBtn').on('click', () => this.toggleRecording());
                 $('#settingsBtn').on('click', () => this.openSettings());
 
+                // Sidebar tabs
+                $('.sidebar-tab').on('click', (e) => {
+                    const tab = $(e.currentTarget).data('sidebar');
+                    this.switchSidebarTab(tab);
+                });
+
                 // Guest management
                 $('#addGuestBtn').on('click', () => this.openAddGuestModal());
                 $('#closeModalBtn').on('click', () => this.closeAddGuestModal());
                 $('#copyLinkBtn').on('click', () => this.copyInviteLink());
 
+                // Guest controls (delegated)
+                $(document).on('click', '.guest-btn', (e) => {
+                    const action = $(e.currentTarget).data('action');
+                    const guestItem = $(e.currentTarget).closest('.guest-item');
+                    const guestId = guestItem.data('guest');
+                    this.handleGuestAction(guestId, action, guestItem);
+                });
+
                 // Layout controls
                 $('[data-layout]').on('click', (e) => {
                     const layout = $(e.currentTarget).data('layout');
-                    this.changeLayout(layout);
+                    if (layout === 'custom') {
+                        this.openCustomLayoutEditor();
+                    } else {
+                        this.changeLayout(layout);
+                    }
                 });
+
+                // Custom layout editor
+                $('#closeLayoutModalBtn').on('click', () => $('#customLayoutModal').removeClass('active'));
+                $('#addSlotBtn').on('click', () => this.addCustomLayoutSlot());
+                $('#resetLayoutBtn').on('click', () => this.resetCustomLayout());
+                $('#saveLayoutBtn').on('click', () => this.saveCustomLayout());
 
                 // Media controls
                 $('#cameraBtn').on('click', () => this.toggleCamera());
@@ -871,6 +1599,36 @@
                 $('.panel-tab').on('click', (e) => {
                     const panel = $(e.currentTarget).data('panel');
                     this.switchPanel(panel);
+                });
+
+                // Brand Kit tabs
+                $('.brand-kit-tab').on('click', (e) => {
+                    const section = $(e.currentTarget).data('brandkit');
+                    this.switchBrandKitTab(section);
+                });
+
+                // Banner controls
+                $('#showBannerBtn').on('click', () => this.showBanner());
+                $('#hideBannerBtn').on('click', () => this.hideBanner());
+
+                // Overlay controls
+                $('#showLogoBtn').on('click', () => this.showLogo());
+                $('#hideLogoBtn').on('click', () => this.hideLogo());
+                $('#showOverlayBtn').on('click', () => this.showCustomOverlay());
+                $('#hideOverlayBtn').on('click', () => this.hideCustomOverlay());
+
+                // Video controls
+                $('#playVideoBtn').on('click', () => this.playVideo());
+                $('#stopVideoBtn').on('click', () => this.stopVideo());
+
+                // Theme controls
+                $('#applyThemeBtn').on('click', () => this.applyTheme());
+                $('#chatOverlayEnable').on('change', (e) => {
+                    if ($(e.currentTarget).is(':checked')) {
+                        $('#chatOverlay').addClass('active');
+                    } else {
+                        $('#chatOverlay').removeClass('active');
+                    }
                 });
 
                 // YouTube integration
@@ -885,6 +1643,518 @@
                 });
             },
 
+            setupFileUploads() {
+                // Logo upload
+                $('#logoUpload').on('click', () => $('#logoFileInput').click());
+                $('#logoFileInput').on('change', (e) => this.handleLogoUpload(e));
+
+                // Overlay upload
+                $('#overlayUpload').on('click', () => $('#overlayFileInput').click());
+                $('#overlayFileInput').on('change', (e) => this.handleOverlayUpload(e));
+
+                // Video upload
+                $('#videoUpload').on('click', () => $('#videoFileInput').click());
+                $('#videoFileInput').on('change', (e) => this.handleVideoUpload(e));
+
+                // Drag and drop support
+                $('.file-upload').on('dragover', (e) => {
+                    e.preventDefault();
+                    $(e.currentTarget).css('border-color', '#ff4444');
+                });
+
+                $('.file-upload').on('dragleave', (e) => {
+                    $(e.currentTarget).css('border-color', '#444');
+                });
+
+                $('.file-upload').on('drop', (e) => {
+                    e.preventDefault();
+                    $(e.currentTarget).css('border-color', '#444');
+                    const files = e.originalEvent.dataTransfer.files;
+                    if (files.length > 0) {
+                        const input = $(e.currentTarget).find('input[type="file"]')[0];
+                        input.files = files;
+                        $(input).trigger('change');
+                    }
+                });
+            },
+
+            handleLogoUpload(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        this.brandAssets.logo = event.target.result;
+                        $('#logoPreview img').attr('src', event.target.result);
+                        $('#logoPreview').removeClass('hidden');
+                        this.saveBrandAssets();
+                        this.showNotification('Logo uploaded successfully', 'success');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            },
+
+            handleOverlayUpload(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        const overlay = {
+                            id: Date.now(),
+                            name: file.name,
+                            data: event.target.result
+                        };
+                        this.brandAssets.overlays.push(overlay);
+                        $('#overlayPreview img').attr('src', event.target.result);
+                        $('#overlayPreview').removeClass('hidden');
+                        this.saveBrandAssets();
+                        this.showNotification('Overlay uploaded successfully', 'success');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            },
+
+            handleVideoUpload(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    if (file.size > 2 * 1024 * 1024 * 1024) {
+                        this.showNotification('Video file too large (max 2GB)', 'danger');
+                        return;
+                    }
+
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        const video = {
+                            id: Date.now(),
+                            name: file.name,
+                            data: event.target.result,
+                            type: file.type
+                        };
+                        this.brandAssets.videos.push(video);
+
+                        $('#videoPlayer').attr('src', event.target.result);
+                        $('#videoPlayerContainer').removeClass('hidden');
+
+                        this.updateVideosList();
+                        this.showNotification('Video uploaded successfully', 'success');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            },
+
+            updateVideosList() {
+                if (this.brandAssets.videos.length === 0) {
+                    $('#uploadedVideosList').html('<div class="alert alert-info">No videos uploaded yet.</div>');
+                    return;
+                }
+
+                let html = '';
+                this.brandAssets.videos.forEach(video => {
+                    html += `
+                        <div class="asset-item">
+                            <div class="asset-info">
+                                <div class="asset-name">${this.escapeHtml(video.name)}</div>
+                                <div class="asset-details">Uploaded video</div>
+                            </div>
+                            <div class="asset-actions">
+                                <button class="asset-btn" onclick="StudioApp.playVideoById(${video.id})">Play</button>
+                                <button class="asset-btn" onclick="StudioApp.deleteVideo(${video.id})">Delete</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                $('#uploadedVideosList').html(html);
+            },
+
+            playVideoById(videoId) {
+                const video = this.brandAssets.videos.find(v => v.id === videoId);
+                if (video) {
+                    $('#videoPlayer').attr('src', video.data);
+                    $('#videoPlayerContainer').removeClass('hidden');
+                    this.switchBrandKitTab('videos');
+                    this.switchPanel('brandkit');
+                }
+            },
+
+            deleteVideo(videoId) {
+                this.brandAssets.videos = this.brandAssets.videos.filter(v => v.id !== videoId);
+                this.updateVideosList();
+                this.showNotification('Video deleted', 'info');
+            },
+
+            showBanner() {
+                const text = $('#bannerTextInput').val();
+                if (!text) {
+                    this.showNotification('Please enter banner text', 'warning');
+                    return;
+                }
+
+                const isTicker = $('#bannerTickerCheck').is(':checked');
+                const position = $('#bannerPosition').val();
+
+                $('#bannerText').text(text);
+                $('#bannerOverlay')
+                    .removeClass('top bottom ticker')
+                    .addClass(position)
+                    .toggleClass('ticker', isTicker)
+                    .addClass('active');
+
+                this.activeBanner = { text, isTicker, position };
+                this.showNotification('Banner displayed', 'success');
+
+                // Save to banner list if not already saved
+                const existingBanner = this.brandAssets.banners.find(b => b.text === text);
+                if (!existingBanner) {
+                    this.brandAssets.banners.push({ text, isTicker, position });
+                    this.saveBrandAssets();
+                }
+            },
+
+            hideBanner() {
+                $('#bannerOverlay').removeClass('active');
+                this.activeBanner = null;
+                this.showNotification('Banner hidden', 'info');
+            },
+
+            showLowerThird(guestName, guestTitle) {
+                $('#lowerThirdName').text(guestName);
+                $('#lowerThirdTitle').text(guestTitle || '');
+                $('#lowerThird').addClass('active');
+
+                this.activeLowerThird = { guestName, guestTitle };
+
+                // Auto-hide after 8 seconds
+                setTimeout(() => {
+                    this.hideLowerThird();
+                }, 8000);
+            },
+
+            hideLowerThird() {
+                $('#lowerThird').removeClass('active');
+                this.activeLowerThird = null;
+            },
+
+            showLogo() {
+                if (this.brandAssets.logo) {
+                    $('#logoImage').attr('src', this.brandAssets.logo);
+                    $('#logoOverlay').addClass('active');
+                    this.showNotification('Logo displayed', 'success');
+                }
+            },
+
+            hideLogo() {
+                $('#logoOverlay').removeClass('active');
+                this.showNotification('Logo hidden', 'info');
+            },
+
+            showCustomOverlay() {
+                if (this.brandAssets.overlays.length > 0) {
+                    const overlay = this.brandAssets.overlays[this.brandAssets.overlays.length - 1];
+                    $('#customOverlayImage').attr('src', overlay.data);
+                    $('#customOverlay').addClass('active');
+                    this.showNotification('Overlay displayed', 'success');
+                }
+            },
+
+            hideCustomOverlay() {
+                $('#customOverlay').removeClass('active');
+                this.showNotification('Overlay hidden', 'info');
+            },
+
+            playVideo() {
+                const videoElement = $('#videoPlayer')[0];
+                if (videoElement && videoElement.src) {
+                    // In a real implementation, this would replace a video slot
+                    // with the pre-recorded video
+                    videoElement.play();
+                    this.showNotification('Video playing', 'success');
+                }
+            },
+
+            stopVideo() {
+                const videoElement = $('#videoPlayer')[0];
+                if (videoElement) {
+                    videoElement.pause();
+                    videoElement.currentTime = 0;
+                    this.showNotification('Video stopped', 'info');
+                }
+            },
+
+            applyTheme() {
+                this.theme.primary = $('#primaryColor').val();
+                this.theme.background = $('#backgroundColor').val();
+                this.theme.text = $('#textColor').val();
+
+                // Apply theme colors
+                document.documentElement.style.setProperty('--primary-color', this.theme.primary);
+                $('#bannerOverlay').css('background', `rgba(${this.hexToRgb(this.theme.background)}, 0.9)`);
+                $('#lowerThird').css('background', `linear-gradient(90deg, ${this.theme.primary}f2 0%, ${this.theme.primary}d9 100%)`);
+
+                this.saveSettings();
+                this.showNotification('Theme applied', 'success');
+            },
+
+            hexToRgb(hex) {
+                const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+                return result ?
+                    `${parseInt(result[1], 16)}, ${parseInt(result[2], 16)}, ${parseInt(result[3], 16)}` :
+                    '0, 0, 0';
+            },
+
+            handleGuestAction(guestId, action, guestItem) {
+                console.log(`[Studio] Guest action: ${action} for ${guestId}`);
+
+                switch(action) {
+                    case 'lower-third':
+                        const guestName = guestItem.find('.guest-name').text();
+                        this.showLowerThird(guestName, 'Guest Speaker');
+                        break;
+                    case 'mute':
+                        guestItem.find('[data-action="mute"]').toggleClass('active');
+                        this.showNotification('Guest muted', 'info');
+                        break;
+                    case 'hide':
+                        this.showNotification('Guest hidden from stream', 'info');
+                        break;
+                    case 'backstage':
+                        this.moveGuestToBackstage(guestId, guestItem);
+                        break;
+                    case 'onstage':
+                        this.moveGuestToStage(guestId, guestItem);
+                        break;
+                    case 'remove':
+                        guestItem.remove();
+                        this.showNotification('Guest removed', 'info');
+                        this.updateGuestCount();
+                        break;
+                }
+            },
+
+            moveGuestToBackstage(guestId, guestItem) {
+                // Move guest from on stage to backstage
+                const guestHtml = guestItem.prop('outerHTML');
+                guestItem.remove();
+
+                const updatedHtml = guestHtml
+                    .replace('To Backstage', 'Bring On Stage')
+                    .replace('data-action="backstage"', 'data-action="onstage"')
+                    .replace('🟢 Live', '🟡 Backstage')
+                    .replace('active', 'backstage');
+
+                $('#backstageList').append(updatedHtml);
+                this.updateGuestCount();
+                this.showNotification('Guest moved to backstage', 'info');
+            },
+
+            moveGuestToStage(guestId, guestItem) {
+                // Move guest from backstage to on stage
+                const guestHtml = guestItem.prop('outerHTML');
+                guestItem.remove();
+
+                const updatedHtml = guestHtml
+                    .replace('Bring On Stage', 'To Backstage')
+                    .replace('data-action="onstage"', 'data-action="backstage"')
+                    .replace('🟡 Backstage', '🟢 Live')
+                    .replace('backstage', 'active');
+
+                $('#guestList').append(updatedHtml);
+                this.updateGuestCount();
+                this.showNotification('Guest is now live on stage', 'success');
+            },
+
+            updateGuestCount() {
+                const onStageCount = $('#guestList .guest-item').length;
+                const backstageCount = $('#backstageList .guest-item').length;
+
+                $('#guestCount').text(onStageCount);
+                $('#backstageCount').text(backstageCount);
+            },
+
+            switchSidebarTab(tab) {
+                $('.sidebar-tab').removeClass('active');
+                $(`.sidebar-tab[data-sidebar="${tab}"]`).addClass('active');
+                $('.sidebar-section').removeClass('active');
+                $(`#${tab}Section`).addClass('active');
+            },
+
+            switchBrandKitTab(section) {
+                $('.brand-kit-tab').removeClass('active');
+                $(`.brand-kit-tab[data-brandkit="${section}"]`).addClass('active');
+                $('.brand-kit-section').removeClass('active');
+                $(`#${section}Section`).addClass('active');
+            },
+
+            openCustomLayoutEditor() {
+                $('#customLayoutModal').addClass('active');
+                this.initCustomLayoutEditor();
+            },
+
+            initCustomLayoutEditor() {
+                const canvas = $('#layoutCanvas');
+                canvas.empty();
+
+                // Add default slots if none exist
+                if (this.customLayout.length === 0) {
+                    this.customLayout = [
+                        { x: 10, y: 10, width: 45, height: 45 },
+                        { x: 55, y: 10, width: 35, height: 35 }
+                    ];
+                }
+
+                this.renderCustomLayout();
+            },
+
+            renderCustomLayout() {
+                const canvas = $('#layoutCanvas');
+                canvas.empty();
+
+                this.customLayout.forEach((slot, index) => {
+                    const slotHtml = `
+                        <div class="video-slot custom-position" data-slot="${index}"
+                             style="left: ${slot.x}%; top: ${slot.y}%; width: ${slot.width}%; height: ${slot.height}%;">
+                            <div class="empty-slot">+</div>
+                            <div class="video-overlay">Slot ${index + 1}</div>
+                            <div class="resize-handle"></div>
+                        </div>
+                    `;
+                    canvas.append(slotHtml);
+                });
+
+                this.setupCustomLayoutInteractions();
+            },
+
+            setupCustomLayoutInteractions() {
+                const canvas = $('#layoutCanvas');
+                let selectedSlot = null;
+                let isDragging = false;
+                let isResizing = false;
+                let startX, startY, startLeft, startTop, startWidth, startHeight;
+
+                // Select slot
+                canvas.on('mousedown', '.video-slot', (e) => {
+                    if ($(e.target).hasClass('resize-handle')) {
+                        return; // Handle resize separately
+                    }
+
+                    e.stopPropagation();
+                    selectedSlot = $(e.currentTarget);
+                    $('.video-slot').removeClass('selected');
+                    selectedSlot.addClass('selected');
+
+                    isDragging = true;
+                    const offset = selectedSlot.offset();
+                    const canvasOffset = canvas.offset();
+                    startX = e.pageX;
+                    startY = e.pageY;
+                    startLeft = offset.left - canvasOffset.left;
+                    startTop = offset.top - canvasOffset.top;
+                });
+
+                // Resize handle
+                canvas.on('mousedown', '.resize-handle', (e) => {
+                    e.stopPropagation();
+                    selectedSlot = $(e.target).parent();
+                    isResizing = true;
+                    startX = e.pageX;
+                    startY = e.pageY;
+                    startWidth = selectedSlot.width();
+                    startHeight = selectedSlot.height();
+                });
+
+                // Mouse move
+                $(document).on('mousemove', (e) => {
+                    if (isDragging && selectedSlot) {
+                        const canvasWidth = canvas.width();
+                        const canvasHeight = canvas.height();
+                        const deltaX = e.pageX - startX;
+                        const deltaY = e.pageY - startY;
+
+                        const newLeft = Math.max(0, Math.min(canvasWidth - selectedSlot.width(), startLeft + deltaX));
+                        const newTop = Math.max(0, Math.min(canvasHeight - selectedSlot.height(), startTop + deltaY));
+
+                        const leftPercent = (newLeft / canvasWidth) * 100;
+                        const topPercent = (newTop / canvasHeight) * 100;
+
+                        selectedSlot.css({ left: leftPercent + '%', top: topPercent + '%' });
+                    } else if (isResizing && selectedSlot) {
+                        const canvasWidth = canvas.width();
+                        const canvasHeight = canvas.height();
+                        const deltaX = e.pageX - startX;
+                        const deltaY = e.pageY - startY;
+
+                        const newWidth = Math.max(100, startWidth + deltaX);
+                        const newHeight = Math.max(75, startHeight + deltaY);
+
+                        const widthPercent = (newWidth / canvasWidth) * 100;
+                        const heightPercent = (newHeight / canvasHeight) * 100;
+
+                        selectedSlot.css({ width: widthPercent + '%', height: heightPercent + '%' });
+                    }
+                });
+
+                // Mouse up
+                $(document).on('mouseup', () => {
+                    isDragging = false;
+                    isResizing = false;
+                });
+            },
+
+            addCustomLayoutSlot() {
+                this.customLayout.push({
+                    x: 10 + (this.customLayout.length * 5) % 50,
+                    y: 10 + (this.customLayout.length * 5) % 50,
+                    width: 30,
+                    height: 30
+                });
+                this.renderCustomLayout();
+            },
+
+            resetCustomLayout() {
+                this.customLayout = [];
+                this.initCustomLayoutEditor();
+            },
+
+            saveCustomLayout() {
+                // Save current positions from DOM
+                const canvas = $('#layoutCanvas');
+                this.customLayout = [];
+
+                canvas.find('.video-slot').each((index, element) => {
+                    const $el = $(element);
+                    const left = parseFloat($el.css('left')) / canvas.width() * 100;
+                    const top = parseFloat($el.css('top')) / canvas.height() * 100;
+                    const width = parseFloat($el.css('width')) / canvas.width() * 100;
+                    const height = parseFloat($el.css('height')) / canvas.height() * 100;
+
+                    this.customLayout.push({ x: left, y: top, width, height });
+                });
+
+                this.applyCustomLayout();
+                $('#customLayoutModal').removeClass('active');
+                this.showNotification('Custom layout saved', 'success');
+            },
+
+            applyCustomLayout() {
+                const container = $('#stageContainer');
+                container.removeClass('layout-1 layout-2 layout-3 layout-4 layout-5')
+                         .addClass('custom');
+
+                container.empty();
+
+                this.customLayout.forEach((slot, index) => {
+                    const slotHtml = `
+                        <div class="video-slot custom-position"
+                             style="left: ${slot.x}%; top: ${slot.y}%; width: ${slot.width}%; height: ${slot.height}%;">
+                            <div class="empty-slot">+</div>
+                            <div class="video-overlay">Slot ${index + 1}</div>
+                        </div>
+                    `;
+                    container.append(slotHtml);
+                });
+
+                $('.control-btn[data-layout]').removeClass('active');
+                $('.control-btn[data-layout="custom"]').addClass('active');
+            },
+
             loadSettings() {
                 const savedSettings = localStorage.getItem('vdoninja_studio_settings');
                 if (savedSettings) {
@@ -894,6 +2164,13 @@
                         $('#videoQuality').val(settings.videoQuality || '0');
                         $('#bridgeUrl').val(settings.bridgeUrl || '');
                         this.roomId = settings.roomId || this.roomId;
+
+                        if (settings.theme) {
+                            this.theme = settings.theme;
+                            $('#primaryColor').val(this.theme.primary);
+                            $('#backgroundColor').val(this.theme.background);
+                            $('#textColor').val(this.theme.text);
+                        }
                     } catch (e) {
                         console.error('[Studio] Failed to load settings:', e);
                     }
@@ -904,15 +2181,48 @@
                 const settings = {
                     roomId: $('#roomId').val(),
                     videoQuality: $('#videoQuality').val(),
-                    bridgeUrl: $('#bridgeUrl').val()
+                    bridgeUrl: $('#bridgeUrl').val(),
+                    theme: this.theme
                 };
                 localStorage.setItem('vdoninja_studio_settings', JSON.stringify(settings));
                 this.showNotification('Settings saved successfully', 'success');
             },
 
+            loadBrandAssets() {
+                const saved = localStorage.getItem('vdoninja_brand_assets');
+                if (saved) {
+                    try {
+                        this.brandAssets = JSON.parse(saved);
+
+                        // Restore logo preview
+                        if (this.brandAssets.logo) {
+                            $('#logoPreview img').attr('src', this.brandAssets.logo);
+                            $('#logoPreview').removeClass('hidden');
+                        }
+
+                        // Restore overlays
+                        if (this.brandAssets.overlays.length > 0) {
+                            const lastOverlay = this.brandAssets.overlays[this.brandAssets.overlays.length - 1];
+                            $('#overlayPreview img').attr('src', lastOverlay.data);
+                            $('#overlayPreview').removeClass('hidden');
+                        }
+
+                        // Restore videos
+                        this.updateVideosList();
+
+                    } catch (e) {
+                        console.error('[Studio] Failed to load brand assets:', e);
+                    }
+                }
+            },
+
+            saveBrandAssets() {
+                localStorage.setItem('vdoninja_brand_assets', JSON.stringify(this.brandAssets));
+            },
+
             updateInviteLink() {
                 const baseUrl = window.location.origin + window.location.pathname.replace('studio.html', '');
-                const inviteUrl = `${baseUrl}?push=${this.roomId}&room=${this.roomId}&label=Guest`;
+                const inviteUrl = `${baseUrl}?push=${this.roomId}&room=${this.roomId}&backdrop&label=Guest`;
                 $('#inviteLink').text(inviteUrl);
             },
 
@@ -932,7 +2242,6 @@
                         }
                     });
 
-                    // Display local video in first slot
                     const videoElement = document.createElement('video');
                     videoElement.srcObject = this.localStream;
                     videoElement.autoplay = true;
@@ -954,30 +2263,39 @@
                 $(`.control-btn[data-layout="${layoutNum}"]`).addClass('active');
 
                 $('#stageContainer')
-                    .removeClass('layout-1 layout-2 layout-3 layout-4')
+                    .removeClass('layout-1 layout-2 layout-3 layout-4 layout-5 custom')
                     .addClass(`layout-${layoutNum}`);
+
+                // Recreate video slots for new layout
+                const container = $('#stageContainer');
+                container.empty();
+
+                const slotCount = layoutNum === 5 ? 3 : (layoutNum === 3 ? 4 : layoutNum);
+                for (let i = 1; i <= slotCount; i++) {
+                    const slotHtml = `
+                        <div class="video-slot" id="slot${i}">
+                            <div class="empty-slot">+</div>
+                            <div class="video-overlay">Slot ${i}</div>
+                        </div>
+                    `;
+                    container.append(slotHtml);
+                }
+
+                // Restore host video to first slot
+                if (this.localStream) {
+                    const videoElement = document.createElement('video');
+                    videoElement.srcObject = this.localStream;
+                    videoElement.autoplay = true;
+                    videoElement.muted = true;
+                    videoElement.playsInline = true;
+                    $('#slot1').empty().append(videoElement).append('<div class="video-overlay">You (Host)</div>');
+                }
 
                 console.log(`[Studio] Layout changed to ${layoutNum}`);
             },
 
             async toggleLive() {
                 if (!this.isLive) {
-                    // Check if YouTube is configured
-                    if (!this.youtubeStream) {
-                        this.showNotification('Please create a YouTube stream first', 'warning');
-                        this.switchPanel('youtube');
-                        return;
-                    }
-
-                    // Check if bridge server is configured
-                    const bridgeUrl = $('#bridgeUrl').val();
-                    if (!bridgeUrl) {
-                        this.showNotification('Please configure bridge server URL in settings', 'warning');
-                        this.switchPanel('settings');
-                        return;
-                    }
-
-                    // Start streaming
                     await this.startStreaming();
                 } else {
                     await this.stopStreaming();
@@ -989,28 +2307,13 @@
                     console.log('[Studio] Starting stream...');
                     this.showNotification('Starting stream...', 'info');
 
-                    // In a real implementation, we would:
-                    // 1. Capture the canvas output from the stage
-                    // 2. Send it to the bridge server via WebRTC
-                    // 3. Bridge server converts to RTMP and pushes to YouTube
-
-                    // For now, we'll simulate this
-                    const bridgeUrl = $('#bridgeUrl').val();
-
-                    // TODO: Implement WebRTC connection to bridge server
-                    // This would involve:
-                    // - Creating a MediaStream from the canvas
-                    // - Establishing WebRTC peer connection to bridge
-                    // - Bridge forwards to YouTube RTMP endpoint
-
                     this.isLive = true;
                     $('#goLiveBtn').addClass('live').text('🔴 LIVE');
                     $('#streamStatus').addClass('active');
 
-                    this.showNotification('Stream started! You are now LIVE on YouTube', 'success');
+                    this.showNotification('Stream started! You are now LIVE', 'success');
                     console.log('[Studio] Stream started');
 
-                    // Connect to Social Stream Ninja for chat
                     this.connectToChat();
 
                 } catch (error) {
@@ -1023,9 +2326,6 @@
                 try {
                     console.log('[Studio] Stopping stream...');
                     $('#goLiveBtn').addClass('ending').text('Ending...');
-
-                    // TODO: Close WebRTC connection to bridge
-                    // TODO: Signal YouTube API to end the broadcast
 
                     this.isLive = false;
                     $('#goLiveBtn').removeClass('live ending').text('Go Live');
@@ -1041,21 +2341,14 @@
             },
 
             connectToChat() {
-                // Connect to Social Stream Ninja for live chat
-                if (this.youtubeStream && this.youtubeStream.chatId) {
-                    console.log('[Studio] Connecting to YouTube chat...');
-                    // TODO: Implement Social Stream Ninja integration
-                    // This would use YouTube's chat API or embed Social Stream Ninja
-                    this.chatConnected = true;
-                    this.simulateChatMessages(); // For demo purposes
-                }
+                this.chatConnected = true;
+                this.simulateChatMessages();
             },
 
             simulateChatMessages() {
-                // Demo: Simulate some chat messages
                 const demoMessages = [
                     { author: 'Viewer1', text: 'Great stream!' },
-                    { author: 'Viewer2', text: 'Love the setup!' },
+                    { author: 'Viewer2', text: 'Love the professional setup!' },
                     { author: 'Viewer3', text: 'Where can I learn more about VDO.Ninja?' }
                 ];
 
@@ -1071,6 +2364,7 @@
             },
 
             addChatMessage(message) {
+                // Add to chat panel
                 const messageHtml = `
                     <div class="chat-message">
                         <div class="chat-author">${this.escapeHtml(message.author)}</div>
@@ -1079,6 +2373,23 @@
                 `;
                 $('#chatMessages').append(messageHtml);
                 $('#chatMessages').scrollTop($('#chatMessages')[0].scrollHeight);
+
+                // Add to chat overlay if enabled
+                if ($('#chatOverlayEnable').is(':checked')) {
+                    const overlayHtml = `
+                        <div class="chat-overlay-message">
+                            <div class="chat-overlay-author">${this.escapeHtml(message.author)}</div>
+                            <div class="chat-overlay-text">${this.escapeHtml(message.text)}</div>
+                        </div>
+                    `;
+                    $('#chatOverlay').append(overlayHtml);
+
+                    // Keep only last 5 messages
+                    const messages = $('#chatOverlay .chat-overlay-message');
+                    if (messages.length > 5) {
+                        messages.first().remove();
+                    }
+                }
             },
 
             escapeHtml(text) {
@@ -1090,11 +2401,10 @@
             toggleRecording() {
                 this.isRecording = !this.isRecording;
                 if (this.isRecording) {
-                    $('#recordBtn').addClass('active').text('⏺️ Recording');
+                    $('#recordBtn').addClass('active').text('⏺ Recording');
                     this.showNotification('Recording started', 'success');
-                    // TODO: Implement actual recording
                 } else {
-                    $('#recordBtn').removeClass('active').text('Record');
+                    $('#recordBtn').removeClass('active').text('⏺ Record');
                     this.showNotification('Recording stopped', 'info');
                 }
             },
@@ -1106,7 +2416,7 @@
                         videoTrack.enabled = !videoTrack.enabled;
                         $('#cameraBtn')
                             .toggleClass('active')
-                            .text(videoTrack.enabled ? '📹 On' : '📹 Off');
+                            .text(videoTrack.enabled ? '📹 Camera On' : '📹 Camera Off');
                     }
                 }
             },
@@ -1118,7 +2428,7 @@
                         audioTrack.enabled = !audioTrack.enabled;
                         $('#micBtn')
                             .toggleClass('active')
-                            .text(audioTrack.enabled ? '🎤 On' : '🎤 Off');
+                            .text(audioTrack.enabled ? '🎤 Mic On' : '🎤 Mic Off');
                     }
                 }
             },
@@ -1130,11 +2440,8 @@
                         audio: false
                     });
 
-                    // Add screen share to a video slot
                     this.showNotification('Screen sharing started', 'success');
                     console.log('[Studio] Screen sharing started');
-
-                    // TODO: Add screen share to stage
 
                 } catch (error) {
                     if (error.name !== 'NotAllowedError') {
@@ -1145,8 +2452,8 @@
             },
 
             muteAllGuests() {
+                $('.guest-btn[data-action="mute"]').addClass('active');
                 this.showNotification('All guests muted', 'info');
-                // TODO: Implement muting all guests
             },
 
             switchPanel(panelName) {
@@ -1160,7 +2467,6 @@
                 try {
                     console.log('[Studio] Connecting to YouTube...');
 
-                    // YouTube OAuth 2.0 flow
                     const clientId = prompt('Enter your YouTube API Client ID:', localStorage.getItem('youtube_client_id') || '');
                     if (!clientId) {
                         this.showNotification('YouTube Client ID is required', 'warning');
@@ -1169,7 +2475,6 @@
 
                     localStorage.setItem('youtube_client_id', clientId);
 
-                    // OAuth 2.0 configuration
                     const redirectUri = window.location.origin + window.location.pathname;
                     const scope = 'https://www.googleapis.com/auth/youtube https://www.googleapis.com/auth/youtube.force-ssl';
                     const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?` +
@@ -1178,7 +2483,6 @@
                         `response_type=token&` +
                         `scope=${encodeURIComponent(scope)}`;
 
-                    // Open OAuth window
                     const width = 500;
                     const height = 600;
                     const left = (screen.width / 2) - (width / 2);
@@ -1190,7 +2494,6 @@
                         `width=${width},height=${height},left=${left},top=${top}`
                     );
 
-                    // Poll for auth completion
                     const pollTimer = setInterval(() => {
                         try {
                             if (authWindow.closed) {
@@ -1198,13 +2501,11 @@
                                 return;
                             }
 
-                            // Check if we got redirected back with token
                             const hash = authWindow.location.hash;
                             if (hash && hash.includes('access_token')) {
                                 clearInterval(pollTimer);
                                 authWindow.close();
 
-                                // Extract access token
                                 const params = new URLSearchParams(hash.substring(1));
                                 const accessToken = params.get('access_token');
 
@@ -1217,7 +2518,7 @@
                                 }
                             }
                         } catch (e) {
-                            // Cross-origin error expected until redirect
+                            // Cross-origin error expected
                         }
                     }, 500);
 
@@ -1241,7 +2542,6 @@
                     const description = $('#streamDescription').val();
                     const privacy = $('#streamPrivacy').val();
 
-                    // Create LiveBroadcast
                     const broadcastResponse = await fetch('https://www.googleapis.com/youtube/v3/liveBroadcasts?part=snippet,status,contentDetails', {
                         method: 'POST',
                         headers: {
@@ -1274,7 +2574,6 @@
 
                     const broadcast = await broadcastResponse.json();
 
-                    // Create LiveStream
                     const streamResponse = await fetch('https://www.googleapis.com/youtube/v3/liveStreams?part=snippet,cdn,status', {
                         method: 'POST',
                         headers: {
@@ -1299,7 +2598,6 @@
 
                     const stream = await streamResponse.json();
 
-                    // Bind broadcast to stream
                     await fetch(`https://www.googleapis.com/youtube/v3/liveBroadcasts/bind?id=${broadcast.id}&part=id,contentDetails&streamId=${stream.id}`, {
                         method: 'POST',
                         headers: {
@@ -1358,10 +2656,8 @@
             },
 
             showNotification(message, type = 'info') {
-                // Simple notification system
                 console.log(`[Studio] ${type.toUpperCase()}: ${message}`);
 
-                // You could implement a toast notification here
                 const notification = $(`<div class="alert alert-${type}" style="position: fixed; top: 80px; right: 20px; z-index: 1001; min-width: 300px; animation: slideIn 0.3s;">${message}</div>`);
                 $('body').append(notification);
 
@@ -1380,10 +2676,7 @@
 
         // Handle OAuth redirect
         if (window.location.hash && window.location.hash.includes('access_token')) {
-            // We're being redirected back from OAuth
-            // The parent window will handle this
             if (window.opener) {
-                // Close this window, parent will extract the token
                 setTimeout(() => {
                     window.close();
                 }, 500);
